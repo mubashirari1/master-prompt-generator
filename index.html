@@ -959,8 +959,8 @@ function friendlyError(status, bodyText){
 
 var TEXT_MODELS = ['gemini-3.8-flash', 'gemini-3.5-flash-lite', 'gemini-2.5-flash'];
 function geminiCall(parts, key){
-  /* Try the current text models in order; on 404 / model errors, fall through
-     to the next one. The key travels as the ?key= query parameter: new-style
+  /* Try the current text models in order; on 404 / model errors or a
+     transient 500/503, fall through to the next one. The key travels as the ?key= query parameter: new-style
      AI Studio keys (AQ…) can fail with an empty 404 via the x-goog-api-key header. */
   function attempt(idx){
     return fetch('https://generativelanguage.googleapis.com/v1beta/models/' + TEXT_MODELS[idx] + ':generateContent?key=' + encodeURIComponent(key), {
@@ -988,7 +988,7 @@ function geminiCall(parts, key){
         return out.trim();
       });
     }).catch(function(err){
-      var modelIssue = err.status === 404 ||
+      var modelIssue = err.status === 404 || err.status === 500 || err.status === 503 ||
         (err.raw && (err.raw.toLowerCase().indexOf('not found') > -1 || err.raw.toLowerCase().indexOf('not supported') > -1));
       if (modelIssue && idx < TEXT_MODELS.length - 1){ return attempt(idx + 1); }
       throw err;
@@ -1312,7 +1312,7 @@ function geminiImageCall(promptText, aspectRatio, key){
   }
   function isModelIssue(err){
     if (!err) return false;
-    if (err.status === 404) return true;
+    if (err.status === 404 || err.status === 429 || err.status === 500 || err.status === 503) return true;
     if (!err.raw) return false;
     var raw = err.raw.toLowerCase();
     return raw.indexOf('not found') > -1 || raw.indexOf('not supported') > -1;
