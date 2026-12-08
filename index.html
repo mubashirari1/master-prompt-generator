@@ -1,0 +1,1068 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Master Prompt Generator — Turn any idea into a pro-level AI prompt</title>
+<meta name="description" content="Build structured, professional AI prompts for images, video, websites, apps, logos and more. Free, private, runs in your browser.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0d0d10;
+    --bg-2:#121216;
+    --panel:#17171c;
+    --panel-2:#1d1d23;
+    --line:#2a2a32;
+    --line-soft:#222228;
+    --text:#f2ede3;
+    --muted:#a49e90;
+    --faint:#6f6a5e;
+    --gold:#e9b558;
+    --gold-2:#f5cf87;
+    --gold-deep:#b97f26;
+    --gold-soft:rgba(233,181,88,.12);
+    --danger:#e0655f;
+    --ok:#7fc97f;
+    --radius:16px;
+    --font:'Inter',system-ui,-apple-system,sans-serif;
+    --serif:'Fraunces',Georgia,serif;
+    --mono:'JetBrains Mono',ui-monospace,Menlo,monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:var(--font);
+    background:
+      radial-gradient(900px 500px at 85% -10%, rgba(233,181,88,.09), transparent 60%),
+      radial-gradient(700px 420px at -10% 30%, rgba(233,181,88,.05), transparent 55%),
+      var(--bg);
+    color:var(--text);
+    min-height:100vh;
+    line-height:1.55;
+    -webkit-font-smoothing:antialiased;
+  }
+  ::selection{background:var(--gold);color:#171205}
+  button{font-family:inherit;cursor:pointer}
+  input,textarea,select{font-family:inherit}
+
+  .wrap{max-width:1080px;margin:0 auto;padding:0 20px 40px}
+
+  /* ---------- Header ---------- */
+  header.top{
+    display:flex;align-items:flex-start;justify-content:space-between;gap:16px;
+    padding:34px 0 8px;flex-wrap:wrap;
+  }
+  .brand h1{
+    font-family:var(--serif);font-weight:700;font-size:clamp(30px,5vw,44px);
+    letter-spacing:-.01em;line-height:1.08;
+  }
+  .brand h1 .gold{
+    background:linear-gradient(100deg,var(--gold-2),var(--gold) 45%,var(--gold-deep));
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .brand p{color:var(--muted);margin-top:8px;font-size:16px;max-width:520px}
+  .btn{
+    display:inline-flex;align-items:center;gap:8px;
+    border:1px solid var(--line);background:var(--panel);color:var(--text);
+    padding:10px 16px;border-radius:999px;font-size:14px;font-weight:600;
+    transition:border-color .15s, background .15s, transform .1s;white-space:nowrap;
+  }
+  .btn:hover{border-color:var(--gold-deep);background:var(--panel-2)}
+  .btn:active{transform:scale(.98)}
+  .btn .dot{width:8px;height:8px;border-radius:50%;background:var(--faint);flex:none}
+  .btn .dot.on{background:var(--ok);box-shadow:0 0 8px rgba(127,201,127,.8)}
+  .btn.primary{
+    background:linear-gradient(120deg,var(--gold-2),var(--gold) 55%,var(--gold-deep));
+    color:#1c1404;border:none;padding:13px 26px;font-size:15px;
+    box-shadow:0 8px 24px rgba(233,181,88,.22);
+  }
+  .btn.primary:hover{filter:brightness(1.06);background:linear-gradient(120deg,var(--gold-2),var(--gold) 55%,var(--gold-deep))}
+  .btn.primary:disabled{opacity:.55;cursor:wait;filter:none}
+  .btn.small{padding:7px 13px;font-size:13px}
+  .btn.ghost{background:transparent}
+
+  /* ---------- Tabs ---------- */
+  .tabs{display:flex;gap:6px;margin:26px 0 20px;border-bottom:1px solid var(--line-soft);flex-wrap:wrap}
+  .tab-btn{
+    background:none;border:none;color:var(--muted);font-size:15px;font-weight:600;
+    padding:11px 16px;border-bottom:2px solid transparent;margin-bottom:-1px;
+  }
+  .tab-btn:hover{color:var(--text)}
+  .tab-btn.active{color:var(--gold);border-bottom-color:var(--gold)}
+  .tab-panel{display:none}
+  .tab-panel.active{display:block;animation:fade .25s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+  .card{
+    background:linear-gradient(180deg,var(--panel),var(--bg-2));
+    border:1px solid var(--line-soft);border-radius:var(--radius);
+    padding:22px;margin-bottom:18px;
+  }
+  .card h2{font-size:13px;text-transform:uppercase;letter-spacing:.12em;color:var(--faint);font-weight:700;margin-bottom:14px}
+  .card h2 .step{color:var(--gold);margin-right:6px}
+
+  /* ---------- Pills & chips ---------- */
+  .pills,.chips{display:flex;flex-wrap:wrap;gap:8px}
+  .pill,.chip{
+    border:1px solid var(--line);background:var(--panel-2);color:var(--muted);
+    padding:8px 15px;border-radius:999px;font-size:14px;font-weight:500;
+    transition:all .13s;
+  }
+  .pill:hover,.chip:hover{color:var(--text);border-color:var(--gold-deep)}
+  .pill.sel,.chip.sel{
+    background:var(--gold-soft);border-color:var(--gold);color:var(--gold-2);font-weight:600;
+  }
+  .opt-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:20px}
+  .opt-group label{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.1em;color:var(--faint);font-weight:700;margin-bottom:9px}
+
+  textarea.idea{
+    width:100%;min-height:96px;resize:vertical;
+    background:var(--bg);border:1px solid var(--line);border-radius:12px;
+    color:var(--text);padding:14px 16px;font-size:16px;line-height:1.5;
+  }
+  textarea.idea:focus{outline:none;border-color:var(--gold-deep);box-shadow:0 0 0 3px var(--gold-soft)}
+  textarea.idea::placeholder{color:var(--faint)}
+  .hint{font-size:13px;color:var(--faint);margin-top:8px}
+
+  .generate-row{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:4px 0 18px}
+  .generate-row .note{font-size:13px;color:var(--faint)}
+
+  /* ---------- Output ---------- */
+  .output-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+  .output-head h2{margin:0}
+  .output-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .badge{
+    display:none;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
+    background:var(--gold-soft);color:var(--gold-2);border:1px solid var(--gold-deep);
+    padding:4px 10px;border-radius:999px;
+  }
+  .badge.show{display:inline-block}
+  pre.prompt-out{
+    background:#0a0a0d;border:1px solid var(--line-soft);border-radius:12px;
+    padding:18px;font-family:var(--mono);font-size:13.5px;line-height:1.7;
+    white-space:pre-wrap;word-break:break-word;color:#e8e2d2;min-height:120px;
+  }
+  pre.prompt-out.empty{color:var(--faint);font-family:var(--font);font-size:14px}
+  .msg{display:none;border-radius:10px;padding:11px 14px;font-size:14px;margin-top:12px;line-height:1.5}
+  .msg.show{display:block}
+  .msg.err{background:rgba(224,101,95,.1);border:1px solid rgba(224,101,95,.4);color:#f0a49f}
+  .msg.ok{background:rgba(127,201,127,.09);border:1px solid rgba(127,201,127,.35);color:#a9dba9}
+  .msg.info{background:var(--gold-soft);border:1px solid var(--gold-deep);color:var(--gold-2)}
+  .msg a{color:inherit;text-decoration:underline}
+
+  /* ---------- History ---------- */
+  .history-list{display:flex;flex-direction:column;gap:8px}
+  .history-item{
+    display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;
+    background:var(--bg);border:1px solid var(--line-soft);border-radius:10px;
+    padding:11px 14px;color:var(--muted);font-size:13.5px;transition:border-color .13s;
+  }
+  .history-item:hover{border-color:var(--gold-deep);color:var(--text)}
+  .history-item .cat{flex:none;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--gold);background:var(--gold-soft);padding:3px 8px;border-radius:6px;margin-top:1px}
+  .history-item .txt{overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+  .history-empty{color:var(--faint);font-size:14px}
+
+  /* ---------- Image tab ---------- */
+  .dropzone{
+    border:2px dashed var(--line);border-radius:14px;padding:34px 20px;text-align:center;
+    color:var(--muted);transition:all .15s;background:var(--bg);cursor:pointer;
+  }
+  .dropzone:hover,.dropzone.drag{border-color:var(--gold);color:var(--text);background:var(--gold-soft)}
+  .dropzone strong{color:var(--gold-2)}
+  .dropzone .big{font-size:34px;display:block;margin-bottom:8px}
+  .preview{display:none;margin-top:16px;text-align:center}
+  .preview.show{display:block}
+  .preview img{max-width:100%;max-height:340px;border-radius:12px;border:1px solid var(--line)}
+  .preview .fname{font-size:13px;color:var(--faint);margin-top:8px}
+  .url-row{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+  .url-row input{
+    flex:1;min-width:220px;background:var(--bg);border:1px solid var(--line);border-radius:10px;
+    color:var(--text);padding:10px 14px;font-size:14px;
+  }
+  .url-row input:focus{outline:none;border-color:var(--gold-deep)}
+  select.style-sel{
+    background:var(--bg);border:1px solid var(--line);border-radius:10px;color:var(--text);
+    padding:10px 14px;font-size:14px;min-width:200px;
+  }
+  select.style-sel:focus{outline:none;border-color:var(--gold-deep)}
+  .img-results{display:grid;grid-template-columns:1fr;gap:16px}
+  @media(min-width:760px){.img-results{grid-template-columns:1fr 1fr}}
+  .result-box h3{font-size:13px;text-transform:uppercase;letter-spacing:.1em;color:var(--gold);margin-bottom:9px}
+  .result-box pre{min-height:100px}
+
+  /* ---------- Modal ---------- */
+  .overlay{
+    display:none;position:fixed;inset:0;background:rgba(5,5,8,.72);backdrop-filter:blur(4px);
+    z-index:50;align-items:flex-start;justify-content:center;padding:24px 16px;overflow-y:auto;
+  }
+  .overlay.open{display:flex}
+  .modal{
+    background:var(--panel);border:1px solid var(--line);border-radius:18px;
+    max-width:520px;width:100%;padding:26px;margin-top:5vh;
+    box-shadow:0 30px 80px rgba(0,0,0,.6);animation:fade .2s ease;
+  }
+  .modal h2{font-family:var(--serif);font-size:24px;margin-bottom:6px}
+  .modal p.sub{color:var(--muted);font-size:14px;margin-bottom:18px}
+  .modal label{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.1em;color:var(--faint);font-weight:700;margin-bottom:8px}
+  .key-row{display:flex;gap:8px}
+  .key-row input{
+    flex:1;background:var(--bg);border:1px solid var(--line);border-radius:10px;color:var(--text);
+    padding:11px 14px;font-size:14px;font-family:var(--mono);min-width:0;
+  }
+  .key-row input:focus{outline:none;border-color:var(--gold-deep)}
+  .modal .row-btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+  .modal .fineprint{font-size:12.5px;color:var(--faint);margin-top:16px;line-height:1.6}
+  .modal .fineprint a{color:var(--gold-2)}
+  .x-btn{float:right;background:none;border:none;color:var(--muted);font-size:22px;line-height:1;padding:2px 6px}
+  .x-btn:hover{color:var(--text)}
+
+  footer.site{
+    border-top:1px solid var(--line-soft);margin-top:14px;padding:22px 0 6px;
+    color:var(--faint);font-size:13.5px;text-align:center;line-height:1.7;
+  }
+  footer.site .gold{color:var(--gold)}
+  .spinner{
+    display:inline-block;width:15px;height:15px;border:2px solid rgba(28,20,4,.35);
+    border-top-color:#1c1404;border-radius:50%;animation:spin .7s linear infinite;vertical-align:-2px;
+  }
+  .btn.ghost .spinner,.btn:not(.primary) .spinner{border-color:rgba(233,181,88,.3);border-top-color:var(--gold)}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  @media(max-width:560px){
+    .card{padding:17px}
+    header.top{padding-top:24px}
+    .btn.primary{width:100%;justify-content:center}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div class="brand">
+      <h1>Master <span class="gold">Prompt Generator</span></h1>
+      <p>Turn any idea into a pro-level AI prompt — structured, detailed and ready to paste into any AI tool.</p>
+    </div>
+    <button class="btn" id="openSettings" type="button">
+      <span class="dot" id="keyDot"></span> Settings / API Key
+    </button>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab-btn active" id="tabBtnBuilder" type="button" role="tab">Prompt Builder</button>
+    <button class="tab-btn" id="tabBtnImage" type="button" role="tab">Image to Prompt</button>
+  </nav>
+
+  <!-- ============ TAB 1 : PROMPT BUILDER ============ -->
+  <section class="tab-panel active" id="panelBuilder">
+
+    <div class="card">
+      <h2><span class="step">1</span>What are you creating?</h2>
+      <div class="pills" id="catPills"></div>
+    </div>
+
+    <div class="card">
+      <h2><span class="step">2</span>Your idea</h2>
+      <textarea class="idea" id="ideaInput" placeholder="Describe your idea in a sentence or two… e.g. a small coffee shop in the rain at night, run by a friendly robot"></textarea>
+      <p class="hint" id="ideaHint">Tip: name the subject, the place and one or two details. The builder handles the professional wording.</p>
+    </div>
+
+    <div class="card">
+      <h2><span class="step">3</span>Fine-tune the look</h2>
+      <div class="opt-grid">
+        <div class="opt-group">
+          <label>Style</label>
+          <div class="chips" id="styleChips"></div>
+        </div>
+        <div class="opt-group">
+          <label>Aspect ratio</label>
+          <div class="chips" id="ratioChips"></div>
+        </div>
+        <div class="opt-group">
+          <label>Mood</label>
+          <div class="chips" id="moodChips"></div>
+        </div>
+        <div class="opt-group">
+          <label>Detail level</label>
+          <div class="chips" id="detailChips"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="generate-row">
+      <button class="btn primary" id="generateBtn" type="button">✦ Generate Master Prompt</button>
+      <span class="note">Free · works instantly · no API key needed</span>
+    </div>
+
+    <div class="card">
+      <div class="output-head">
+        <h2 style="font-size:13px;text-transform:uppercase;letter-spacing:.12em;color:var(--faint);font-weight:700">Your master prompt</h2>
+        <div class="output-actions">
+          <span class="badge" id="aiBadge">AI Enhanced</span>
+          <button class="btn small ghost" id="viewOrigBtn" type="button" style="display:none">View original</button>
+          <button class="btn small" id="enhanceBtn" type="button" style="display:none">✦ Enhance with AI</button>
+          <button class="btn small" id="copyBtn" type="button">Copy</button>
+          <button class="btn small" id="downloadBtn" type="button">Download .txt</button>
+        </div>
+      </div>
+      <pre class="prompt-out empty" id="promptOut">Your generated prompt will appear here. Pick a category, describe your idea, choose a style — then hit Generate.</pre>
+      <div class="msg" id="builderMsg"></div>
+    </div>
+
+    <div class="card">
+      <div class="output-head">
+        <h2 style="font-size:13px;text-transform:uppercase;letter-spacing:.12em;color:var(--faint);font-weight:700">History — last 10</h2>
+        <button class="btn small ghost" id="clearHistoryBtn" type="button">Clear history</button>
+      </div>
+      <div class="history-list" id="historyList"></div>
+    </div>
+  </section>
+
+  <!-- ============ TAB 2 : IMAGE TO PROMPT ============ -->
+  <section class="tab-panel" id="panelImage">
+    <div class="card">
+      <h2><span class="step">1</span>Upload an image</h2>
+      <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="Upload an image">
+        <span class="big">🖼️</span>
+        <strong>Drag &amp; drop an image here</strong> or click to browse<br>
+        <span style="font-size:13px">JPG, PNG or WebP — the image is analysed by Gemini Vision using your own API key.</span>
+      </div>
+      <input type="file" id="fileInput" accept="image/*" hidden>
+      <div class="url-row">
+        <input type="url" id="imageUrlInput" placeholder="…or paste an image URL (https://…)">
+        <button class="btn small" id="loadUrlBtn" type="button">Load URL</button>
+      </div>
+      <div class="preview" id="previewBox">
+        <img id="previewImg" alt="Uploaded image preview">
+        <div class="fname" id="previewName"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2><span class="step">2</span>Choose a style direction</h2>
+      <select class="style-sel" id="imgStyleSel">
+        <option value="match">Match photo — describe it faithfully</option>
+        <option value="cinematic">Cinematic — film-still look</option>
+        <option value="product">Product shot — clean commercial look</option>
+        <option value="anime">Anime — stylised illustration look</option>
+      </select>
+      <div class="generate-row" style="margin-top:18px;margin-bottom:0">
+        <button class="btn primary" id="imgGenerateBtn" type="button">✦ Generate Prompt from Image</button>
+        <span class="note">Uses your Gemini API key</span>
+      </div>
+      <div class="msg" id="imageMsg"></div>
+    </div>
+
+    <div class="card" id="imgResultsCard" style="display:none">
+      <h2>Generated prompts</h2>
+      <div class="img-results">
+        <div class="result-box">
+          <h3>Image prompt</h3>
+          <pre class="prompt-out" id="imgPromptOut"></pre>
+          <div style="margin-top:10px"><button class="btn small" id="copyImgPromptBtn" type="button">Copy prompt</button></div>
+        </div>
+        <div class="result-box">
+          <h3>Negative prompt</h3>
+          <pre class="prompt-out" id="imgNegativeOut"></pre>
+          <div style="margin-top:10px"><button class="btn small" id="copyImgNegativeBtn" type="button">Copy negative</button></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="site">
+    <span class="gold">✦</span> Your API key stays in your browser. Prompts are generated locally unless you use AI Enhance.<br>
+    Built for creators — image, video, web, app, logo, thumbnail &amp; social prompts in one place.
+  </footer>
+</div>
+
+<!-- ============ SETTINGS MODAL ============ -->
+<div class="overlay" id="settingsOverlay" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+  <div class="modal">
+    <button class="x-btn" id="closeSettings" type="button" aria-label="Close settings">×</button>
+    <h2 id="settingsTitle">Settings — Gemini API Key</h2>
+    <p class="sub">The key unlocks <strong>AI Enhance</strong> and <strong>Image to Prompt</strong>. The Prompt Builder always works without one.</p>
+    <label for="apiKeyInput">Gemini API key</label>
+    <div class="key-row">
+      <input type="password" id="apiKeyInput" placeholder="Paste your key (starts with AIza…)" autocomplete="off" spellcheck="false">
+      <button class="btn small" id="toggleKeyVis" type="button">Show</button>
+    </div>
+    <div class="row-btns">
+      <button class="btn primary" id="saveKeyBtn" type="button" style="padding:10px 20px;font-size:14px">Save key</button>
+      <button class="btn" id="testKeyBtn" type="button">Test connection</button>
+      <button class="btn ghost" id="removeKeyBtn" type="button">Remove key</button>
+    </div>
+    <div class="msg" id="settingsMsg"></div>
+    <p class="fineprint">
+      Don’t have a key? <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Get a free key from Google AI Studio →</a><br>
+      Your key is stored only in this browser (localStorage) and is sent only to Google’s Gemini API — never to us or anyone else.
+    </p>
+  </div>
+</div>
+
+<script>
+'use strict';
+/* =====================================================================
+   Master Prompt Generator — all logic is client-side.
+   The Gemini key (if saved) lives in localStorage 'mpg_gemini_key' and
+   is only ever sent to generativelanguage.googleapis.com.
+   ===================================================================== */
+
+/* ---------------- Option data ---------------- */
+var STYLES  = ['Photorealistic','Cinematic','3D Render','Anime','Minimal','Vintage'];
+var RATIOS  = ['16:9','9:16','1:1','4:5'];
+var MOODS   = ['Bold','Calm','Luxury','Playful','Dark'];
+var DETAILS = ['Simple','Detailed','Master'];
+
+var CATEGORIES = [
+  { id:'image',     label:'Image' },
+  { id:'video',     label:'Video (Veo)' },
+  { id:'website',   label:'Website' },
+  { id:'app',       label:'Mobile App' },
+  { id:'logo',      label:'Logo' },
+  { id:'thumbnail', label:'YouTube Thumbnail' },
+  { id:'social',    label:'Social Post' }
+];
+
+var IDEA_PLACEHOLDERS = {
+  image:     'Describe the image… e.g. a small coffee shop in the rain at night, run by a friendly robot',
+  video:     'Describe the video… e.g. a drone flying over a coastal village at sunrise as fishermen launch their boats',
+  website:   'Describe the website… e.g. a booking website for a premium barber shop with online appointments',
+  app:       'Describe the app… e.g. a fitness app that tracks runs and gives daily workout plans for beginners',
+  logo:      'Describe the brand… e.g. a logo for a bakery called Golden Crust that sells sourdough bread',
+  thumbnail: 'Describe the video topic… e.g. a thumbnail for a video about surviving 24 hours in a haunted house',
+  social:    'Describe the post… e.g. an Instagram post announcing a 50% Diwali sale at a clothing store'
+};
+
+/* ---------------- Lookup tables ---------------- */
+var STYLE_MEDIUM = {
+  'Photorealistic':'photorealistic, shot on a full-frame camera, true-to-life detail',
+  'Cinematic':'cinematic film still, anamorphic lens character, filmic colour science',
+  '3D Render':'high-end 3D render, octane-style rendering, clean studio-quality modelling',
+  'Anime':'anime illustration, cel-shaded, expressive linework in the style of modern anime features',
+  'Minimal':'minimalist, generous negative space, reduced to essential forms only',
+  'Vintage':'vintage aesthetic, period-authentic textures, aged film grain and faded tones'
+};
+var MOOD_LIGHT = {
+  'Bold':'strong directional light with punchy contrast and deep, confident shadows',
+  'Calm':'soft diffused daylight, gentle shadows, even and peaceful illumination',
+  'Luxury':'warm golden-hour glow with elegant highlights and rich, soft shadow falloff',
+  'Playful':'bright, cheerful lighting with lively highlights and a light, airy feel',
+  'Dark':'low-key moody lighting, chiaroscuro contrast, pools of light in shadow'
+};
+var MOOD_PALETTE = {
+  'Bold':'saturated, high-energy colours with strong complementary contrast',
+  'Calm':'soft muted palette of gentle pastels and natural earth tones',
+  'Luxury':'rich gold, deep black and warm cream — a premium, refined palette',
+  'Playful':'vivid candy colours, fun contrasts and a fresh, youthful palette',
+  'Dark':'desaturated dark tones with a single accent colour cutting through the gloom'
+};
+var RATIO_TEXT = {
+  '16:9':'wide 16:9 landscape frame',
+  '9:16':'vertical 9:16 portrait frame',
+  '1:1':'square 1:1 frame',
+  '4:5':'portrait 4:5 frame'
+};
+var DETAIL_BOOST = {
+  'Simple':  { subject:'', tech:'clean and uncluttered, standard quality settings' },
+  'Detailed':{ subject:' with richly described details, textures and atmosphere',
+               tech:'high resolution, sharp focus, professional finishing, fine detail throughout' },
+  'Master':  { subject:' with meticulously described details, layered textures, atmosphere and storytelling elements in every corner',
+               tech:'ultra-high resolution, tack-sharp focus, award-winning professional finish, intricate micro-detail, polished colour grading' }
+};
+
+/* ---------------- State ---------------- */
+var state = {
+  category:'image',
+  style:'Cinematic',
+  ratio:'16:9',
+  mood:'Bold',
+  detail:'Detailed',
+  currentPrompt:'',
+  originalPrompt:'',
+  enhancedPrompt:''
+};
+
+/* ---------------- Tiny helpers ---------------- */
+function $(id){ return document.getElementById(id); }
+function cap(s){ return s ? s.charAt(0).toUpperCase() + s.slice(1) : s; }
+function cleanIdea(s){ return (s || '').trim().replace(/\s+/g,' '); }
+function showMsg(el, text, kind){
+  el.className = 'msg show ' + (kind || 'info');
+  el.innerHTML = text;
+}
+function hideMsg(el){ el.className = 'msg'; el.innerHTML = ''; }
+function copyText(text, btn){
+  function done(){
+    if(!btn) return;
+    var old = btn.textContent;
+    btn.textContent = '✓ Copied';
+    setTimeout(function(){ btn.textContent = old; }, 1600);
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done).catch(function(){ fallback(); });
+  } else { fallback(); }
+  function fallback(){
+    var ta = document.createElement('textarea');
+    ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); done(); } catch(e){}
+    document.body.removeChild(ta);
+  }
+}
+function esc(s){
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+/* =====================================================================
+   TEMPLATE ENGINE — one real template per category.
+   Each returns labelled sections; Detail level scales the richness.
+   ===================================================================== */
+function baseSections(idea){
+  var d = DETAIL_BOOST[state.detail];
+  return {
+    subject: cap(idea) + d.subject,
+    styleMedium: STYLE_MEDIUM[state.style],
+    composition: RATIO_TEXT[state.ratio] + ', balanced composition with a clear focal point',
+    lighting: MOOD_LIGHT[state.mood],
+    colourMood: MOOD_PALETTE[state.mood] + '; overall mood: ' + state.mood.toLowerCase(),
+    technical: d.tech,
+    negative: 'low quality, blurry, distorted, messy, cluttered, watermark, text errors'
+  };
+}
+
+var TEMPLATES = {
+  image: function(idea){
+    var s = baseSections(idea);
+    s.composition = RATIO_TEXT[state.ratio] + ', rule-of-thirds composition, clear foreground–midground–background depth, subject placed on a strong focal point';
+    s.technical += ', 85mm lens look, shallow depth of field where appropriate, natural skin and material texture';
+    s.negative = 'blurry, low-res, deformed hands, extra fingers, distorted face, watermark, logo, text, oversaturated, noisy, amateur snapshot';
+    return s;
+  },
+  video: function(idea){
+    var s = baseSections(idea);
+    s.subject = cap(idea) + DETAIL_BOOST[state.detail].subject + ' — a single continuous cinematic shot with a clear beginning, middle and end';
+    s.styleMedium = STYLE_MEDIUM[state.style] + ', designed for AI video generation (Veo-style)';
+    s.composition = RATIO_TEXT[state.ratio] + ', slow deliberate camera movement (gentle push-in or smooth tracking shot), subject stays centred and in focus throughout';
+    s.technical += ', 24fps cinematic motion, smooth stabilised movement, consistent character and environment across all frames, realistic physics and motion blur';
+    s.negative = 'flickering, morphing, warping, distorted faces, extra limbs, sudden cuts, camera shake, text, watermark, logo, low quality, cartoonish motion';
+    return s;
+  },
+  website: function(idea){
+    var s = baseSections(idea);
+    s.subject = cap(idea) + DETAIL_BOOST[state.detail].subject + ' — a complete, modern website design with a hero section, clear navigation, feature sections, testimonials and a strong call-to-action';
+    s.styleMedium = STYLE_MEDIUM[state.style] + ' translated into web design: clean layout system, consistent spacing, modern typography pairing';
+    s.composition = 'responsive layout designed desktop-first and fully mobile-friendly, clear visual hierarchy, generous whitespace, sticky header, scannable sections';
+    s.lighting = 'flat, even UI illumination with soft shadows and subtle depth on cards and buttons';
+    s.technical += ', semantic HTML structure, accessible colour contrast (WCAG AA), fast-loading optimised assets, SEO-friendly headings and meta structure';
+    s.negative = 'cluttered layout, clashing colours, tiny unreadable text, misaligned elements, generic stock look, slow heavy animations, broken responsiveness';
+    return s;
+  },
+  app: function(idea){
+    var s = baseSections(idea);
+    s.subject = cap(idea) + DETAIL_BOOST[state.detail].subject + ' — a polished mobile app with onboarding, a home dashboard, core feature screens and a profile/settings section';
+    s.styleMedium = STYLE_MEDIUM[state.style] + ' translated into mobile UI design: platform-native patterns, consistent component library, friendly iconography';
+    s.composition = 'mobile-first screen layouts, thumb-friendly tap targets, bottom navigation, clear hierarchy on every screen, designed for both Android and iOS';
+    s.lighting = 'clean flat UI shading with soft elevation shadows, comfortable in light and dark mode';
+    s.technical += ', smooth micro-interactions, offline-friendly states, accessible font sizes, consistent 8-point spacing grid';
+    s.negative = 'cramped screens, inconsistent buttons, confusing navigation, tiny tap targets, clashing colours, cluttered dashboards';
+    return s;
+  },
+  logo: function(idea){
+    var s = baseSections(idea);
+    s.subject = cap(idea) + ' — a distinctive brand logo mark with a memorable, ownable symbol';
+    s.styleMedium = STYLE_MEDIUM[state.style] + ', vector logo design, flat shapes, works as a single colour';
+    s.composition = 'centred emblem on a clean plain background, balanced proportions, generous clear space around the mark, scalable from favicon to billboard';
+    s.lighting = 'flat vector shading, no photographic lighting, crisp clean edges';
+    s.colourMood = MOOD_PALETTE[state.mood] + '; limited to 2–3 colours maximum so it prints and embroiders cleanly';
+    s.technical = 'vector-style precision, strong silhouette readable at 16px, balanced negative space, timeless rather than trendy, suitable for trademark use';
+    s.negative = 'photorealistic, 3D mockup, busy details, gradients overload, clip-art look, copied famous logos, distorted letters, watermark, background scene';
+    return s;
+  },
+  thumbnail: function(idea){
+    var s = baseSections(idea);
+    s.subject = cap(idea) + DETAIL_BOOST[state.detail].subject + ' — one dramatic moment frozen at peak emotion, designed to stop the scroll';
+    s.styleMedium = STYLE_MEDIUM[state.style] + ', high-impact YouTube thumbnail art';
+    s.composition = '16:9 frame, one huge focal subject filling most of the frame, exaggerated facial expression if a person appears, strong foreground/background separation, space reserved on one side for 3–4 words of bold text';
+    s.lighting = 'bright, punchy lighting with strong rim light separating the subject from the background';
+    s.colourMood = 'ultra-saturated, high-contrast colours that stay readable at small size; mood: ' + state.mood.toLowerCase() + ' and curiosity-driven';
+    s.technical += ', readable when shrunk to 5% size, crisp edges, no fine detail that disappears on mobile';
+    s.negative = 'dull colours, small busy details, unreadable at small size, cluttered background, more than one focal point, blurry, watermark';
+    return s;
+  },
+  social: function(idea){
+    var s = baseSections(idea);
+    s.subject = cap(idea) + DETAIL_BOOST[state.detail].subject + ' — an eye-catching social media visual designed to earn saves and shares';
+    s.styleMedium = STYLE_MEDIUM[state.style] + ', platform-native social content design';
+    s.composition = RATIO_TEXT[state.ratio] + ' (optimised for the feed), bold central subject, clean space for a short headline, brand-consistent framing';
+    s.technical += ', scroll-stopping contrast, mobile-first legibility, on-brand typography and colour accents';
+    s.negative = 'boring stock-photo look, cluttered, low contrast, tiny text, off-brand colours, watermark, blurry';
+    return s;
+  }
+};
+
+function composePrompt(){
+  var idea = cleanIdea($('ideaInput').value);
+  if (!idea){
+    showMsg($('builderMsg'), 'Please describe your idea first — even one sentence is enough.', 'err');
+    $('ideaInput').focus();
+    return null;
+  }
+  var s = TEMPLATES[state.category](idea);
+  var lines = [
+    'SUBJECT: ' + s.subject,
+    'STYLE & MEDIUM: ' + s.styleMedium,
+    'COMPOSITION: ' + s.composition,
+    'LIGHTING: ' + s.lighting,
+    'COLOUR & MOOD: ' + s.colourMood,
+    'TECHNICAL DETAILS: ' + s.technical,
+    'NEGATIVE PROMPT: ' + s.negative
+  ];
+  return lines.join('\n\n');
+}
+
+/* ---------------- Chips / pills UI ---------------- */
+function buildChips(containerId, items, key){
+  var box = $(containerId);
+  box.innerHTML = '';
+  items.forEach(function(item){
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = (key === 'category' ? 'pill' : 'chip') + (state[key] === item || state[key] === itemId(key,item) ? ' sel' : '');
+    b.textContent = item;
+    b.addEventListener('click', function(){
+      if (key === 'category'){ state.category = itemId(key,item); }
+      else { state[key] = item; }
+      refreshSelectors();
+    });
+    box.appendChild(b);
+  });
+}
+function itemId(key, item){
+  if (key !== 'category') return item;
+  for (var i = 0; i < CATEGORIES.length; i++){
+    if (CATEGORIES[i].label === item) return CATEGORIES[i].id;
+  }
+  return item;
+}
+function refreshSelectors(){
+  buildChips('catPills', CATEGORIES.map(function(c){ return c.label; }), 'category');
+  buildChips('styleChips', STYLES, 'style');
+  buildChips('ratioChips', RATIOS, 'ratio');
+  buildChips('moodChips', MOODS, 'mood');
+  buildChips('detailChips', DETAILS, 'detail');
+  $('ideaInput').placeholder = IDEA_PLACEHOLDERS[state.category];
+  /* Thumbnails are always 16:9 — nudge the ratio selection for that category */
+  if (state.category === 'thumbnail' && state.ratio !== '16:9'){
+    state.ratio = '16:9';
+    buildChips('ratioChips', RATIOS, 'ratio');
+  }
+}
+
+/* ---------------- Output / history ---------------- */
+function setOutput(text){
+  state.currentPrompt = text;
+  var out = $('promptOut');
+  out.textContent = text;
+  out.classList.remove('empty');
+}
+function getHistory(){
+  try { return JSON.parse(localStorage.getItem('mpg_history') || '[]'); }
+  catch(e){ return []; }
+}
+function saveHistory(prompt){
+  var h = getHistory();
+  h.unshift({ prompt: prompt, category: state.category, ts: Date.now() });
+  h = h.slice(0, 10);
+  try { localStorage.setItem('mpg_history', JSON.stringify(h)); } catch(e){}
+  renderHistory();
+}
+function renderHistory(){
+  var list = $('historyList');
+  var h = getHistory();
+  list.innerHTML = '';
+  if (!h.length){
+    list.innerHTML = '<p class="history-empty">No prompts yet — your last 10 generated prompts will be saved here.</p>';
+    return;
+  }
+  h.forEach(function(item){
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'history-item';
+    var catLabel = item.category;
+    CATEGORIES.forEach(function(c){ if (c.id === item.category) catLabel = c.label; });
+    b.innerHTML = '<span class="cat">' + esc(catLabel) + '</span><span class="txt">' + esc(item.prompt) + '</span>';
+    b.addEventListener('click', function(){
+      state.originalPrompt = item.prompt;
+      state.enhancedPrompt = '';
+      setOutput(item.prompt);
+      updateEnhanceUI();
+      window.scrollTo({ top: $('promptOut').offsetTop - 120, behavior:'smooth' });
+    });
+    list.appendChild(b);
+  });
+}
+
+/* ---------------- Gemini API ---------------- */
+function getKey(){ return (localStorage.getItem('mpg_gemini_key') || '').trim(); }
+
+function friendlyError(status, bodyText){
+  var lower = (bodyText || '').toLowerCase();
+  if (status === 400 && (lower.indexOf('api_key') > -1 || lower.indexOf('api key') > -1)){
+    return 'That API key looks invalid. Please check it in Settings and paste the full key from Google AI Studio.';
+  }
+  if (status === 400 && lower.indexOf('not found') > -1){
+    return 'The requested model was not found for this key. Please try again — the app automatically falls back to another model.';
+  }
+  if (status === 403){
+    return 'Google refused the key (403). The key may be disabled, or the Gemini API may not be enabled for it. Create a fresh free key in Google AI Studio.';
+  }
+  if (status === 429){
+    return 'Rate limit / quota reached (429). The free tier is busy — wait a minute and try again.';
+  }
+  if (status >= 500){
+    return 'Google’s Gemini service returned a server error (' + status + '). Please try again in a moment.';
+  }
+  return 'Gemini returned an error (' + status + '). Please check your key and try again.';
+}
+
+function geminiCall(parts, key){
+  /* Try gemini-2.5-flash first; on 404 / model errors, fall back to gemini-2.0-flash. */
+  function attempt(model){
+    return fetch('https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
+      body: JSON.stringify({ contents: [{ parts: parts }] })
+    }).then(function(res){
+      return res.text().then(function(text){
+        if (!res.ok){
+          var err = new Error(friendlyError(res.status, text));
+          err.status = res.status;
+          err.raw = text;
+          throw err;
+        }
+        var data;
+        try { data = JSON.parse(text); }
+        catch(e){ throw new Error('Google returned an unreadable response. Please try again.'); }
+        var cand = data.candidates && data.candidates[0];
+        var partsOut = cand && cand.content && cand.content.parts;
+        var out = '';
+        if (partsOut){ partsOut.forEach(function(p){ if (p.text) out += p.text; }); }
+        if (!out.trim()){
+          throw new Error('Gemini replied with an empty result (it may have been filtered). Try rephrasing and run it again.');
+        }
+        return out.trim();
+      });
+    });
+  }
+  return attempt('gemini-2.5-flash').catch(function(err){
+    var modelIssue = err.status === 404 ||
+      (err.raw && (err.raw.toLowerCase().indexOf('not found') > -1 || err.raw.toLowerCase().indexOf('not supported') > -1));
+    if (modelIssue){ return attempt('gemini-2.0-flash'); }
+    throw err;
+  }).catch(function(err){
+    if (err instanceof TypeError){
+      throw new Error('Network problem — could not reach Google’s Gemini API. Check your internet connection and try again.');
+    }
+    throw err;
+  });
+}
+
+function setBtnLoading(btn, loading, label){
+  if (loading){
+    btn.dataset.label = btn.innerHTML;
+    btn.innerHTML = '<span class="spinner"></span> Working…';
+    btn.disabled = true;
+  } else {
+    btn.innerHTML = label || btn.dataset.label || btn.innerHTML;
+    btn.disabled = false;
+  }
+}
+
+/* ---------------- Enhance flow ---------------- */
+function updateEnhanceUI(){
+  var hasKey = !!getKey();
+  var hasPrompt = !!state.currentPrompt;
+  $('enhanceBtn').style.display = (hasKey && hasPrompt && !state.enhancedPrompt) ? '' : 'none';
+  $('aiBadge').className = 'badge' + (state.enhancedPrompt && state.currentPrompt === state.enhancedPrompt ? ' show' : '');
+  var viewingEnhanced = state.enhancedPrompt && state.currentPrompt === state.enhancedPrompt;
+  $('viewOrigBtn').style.display = viewingEnhanced ? '' : 'none';
+  $('viewOrigBtn').textContent = 'View original';
+  if (state.enhancedPrompt && state.currentPrompt === state.originalPrompt){
+    $('viewOrigBtn').style.display = '';
+    $('viewOrigBtn').textContent = 'View enhanced';
+  }
+}
+
+function enhanceWithAI(){
+  var key = getKey();
+  if (!key){
+    showMsg($('builderMsg'), 'Add your free Gemini API key in <a href="#" id="msgOpenSettings">Settings</a> to use AI Enhance. The builder itself is free forever.', 'info');
+    var link = $('msgOpenSettings');
+    if (link){ link.addEventListener('click', function(e){ e.preventDefault(); openSettings(); }); }
+    return;
+  }
+  if (!state.currentPrompt) return;
+  var btn = $('enhanceBtn');
+  setBtnLoading(btn, true);
+  hideMsg($('builderMsg'));
+  var instruction =
+    'You are an expert prompt engineer. Rewrite the following prompt as a professional master prompt for AI generation. ' +
+    'Keep every detail and requirement from the original, keep the same labelled section structure ' +
+    '(SUBJECT / STYLE & MEDIUM / COMPOSITION / LIGHTING / COLOUR & MOOD / TECHNICAL DETAILS / NEGATIVE PROMPT), ' +
+    'sharpen the wording, add precise professional vocabulary where it genuinely improves results, and do not add unrelated content. ' +
+    'Return only the rewritten prompt, no explanations.\n\nPROMPT:\n' + state.originalPrompt;
+  geminiCall([{ text: instruction }], key).then(function(text){
+    state.enhancedPrompt = text;
+    setOutput(text);
+    updateEnhanceUI();
+    showMsg($('builderMsg'), 'Enhanced with Gemini AI. Your original is saved — use “View original” to switch back.', 'ok');
+  }).catch(function(err){
+    showMsg($('builderMsg'), esc(err.message), 'err');
+  }).finally(function(){
+    setBtnLoading(btn, false, '✦ Enhance with AI');
+    updateEnhanceUI();
+  });
+}
+
+/* ---------------- Settings modal ---------------- */
+function openSettings(){
+  $('apiKeyInput').value = getKey();
+  hideMsg($('settingsMsg'));
+  $('settingsOverlay').classList.add('open');
+}
+function closeSettings(){ $('settingsOverlay').classList.remove('open'); }
+function refreshKeyDot(){ $('keyDot').className = 'dot' + (getKey() ? ' on' : ''); }
+
+function testConnection(){
+  var key = ($('apiKeyInput').value || '').trim() || getKey();
+  if (!key){
+    showMsg($('settingsMsg'), 'Paste a Gemini API key first, then test the connection.', 'err');
+    return;
+  }
+  var btn = $('testKeyBtn');
+  setBtnLoading(btn, true);
+  geminiCall([{ text: 'Reply with the single word: OK' }], key).then(function(){
+    showMsg($('settingsMsg'), '✓ Connection successful — your Gemini key works.', 'ok');
+  }).catch(function(err){
+    showMsg($('settingsMsg'), esc(err.message), 'err');
+  }).finally(function(){ setBtnLoading(btn, false, 'Test connection'); });
+}
+
+/* ---------------- Tabs ---------------- */
+function switchTab(which){
+  $('tabBtnBuilder').classList.toggle('active', which === 'builder');
+  $('tabBtnImage').classList.toggle('active', which === 'image');
+  $('panelBuilder').classList.toggle('active', which === 'builder');
+  $('panelImage').classList.toggle('active', which === 'image');
+}
+
+/* =====================================================================
+   IMAGE TO PROMPT
+   ===================================================================== */
+var imageState = { base64:'', mime:'image/jpeg', name:'' };
+
+function setImage(dataUrl, name){
+  var comma = dataUrl.indexOf(',');
+  var header = dataUrl.slice(0, comma);
+  var mimeMatch = header.match(/data:([^;]+)/);
+  imageState.mime = mimeMatch ? mimeMatch[1] : 'image/jpeg';
+  imageState.base64 = dataUrl.slice(comma + 1);
+  imageState.name = name || 'image';
+  $('previewImg').src = dataUrl;
+  $('previewName').textContent = imageState.name;
+  $('previewBox').classList.add('show');
+  hideMsg($('imageMsg'));
+}
+function readFile(file){
+  if (!file) return;
+  if (file.type.indexOf('image/') !== 0){
+    showMsg($('imageMsg'), 'That file is not an image. Please choose a JPG, PNG or WebP image.', 'err');
+    return;
+  }
+  var reader = new FileReader();
+  reader.onload = function(){ setImage(reader.result, file.name); };
+  reader.onerror = function(){ showMsg($('imageMsg'), 'Could not read that file. Please try another image.', 'err'); };
+  reader.readAsDataURL(file);
+}
+function loadFromUrl(){
+  var url = ($('imageUrlInput').value || '').trim();
+  if (!url){ showMsg($('imageMsg'), 'Paste an image URL first.', 'err'); return; }
+  fetch(url).then(function(res){
+    if (!res.ok) throw new Error('bad');
+    return res.blob();
+  }).then(function(blob){
+    if (blob.type.indexOf('image/') !== 0) throw new Error('bad');
+    var reader = new FileReader();
+    reader.onload = function(){ setImage(reader.result, url.split('/').pop() || 'image from URL'); };
+    reader.readAsDataURL(blob);
+  }).catch(function(){
+    showMsg($('imageMsg'), 'Could not load that URL (the site may block cross-site loading). Please download the image and upload the file instead.', 'err');
+  });
+}
+
+var IMG_STYLE_INSTRUCTIONS = {
+  match:     'Describe the image faithfully so it can be recreated as closely as possible.',
+  cinematic: 'Reimagine the image as a cinematic film still: dramatic lighting, filmic colour grading, anamorphic feel.',
+  product:   'Reimagine the subject as a clean commercial product shot: studio lighting, plain premium background, advertising quality.',
+  anime:     'Reimagine the image as an anime illustration: cel shading, expressive linework, vibrant anime colour palette.'
+};
+
+function generateFromImage(){
+  var key = getKey();
+  if (!imageState.base64){
+    showMsg($('imageMsg'), 'Please upload an image first.', 'err');
+    return;
+  }
+  if (!key){
+    showMsg($('imageMsg'), 'Image to Prompt needs a Gemini API key. Open <strong>Settings</strong> (top right), paste your free key from Google AI Studio, and save it — then try again.', 'info');
+    return;
+  }
+  var btn = $('imgGenerateBtn');
+  setBtnLoading(btn, true);
+  hideMsg($('imageMsg'));
+  var styleKey = $('imgStyleSel').value;
+  var instruction =
+    'You are an expert prompt engineer. Analyse this image and write a detailed image-generation prompt that would recreate it. ' +
+    IMG_STYLE_INSTRUCTIONS[styleKey] + ' ' +
+    'Cover the subject, setting, composition, camera angle, lighting, colours, mood, style and fine details. ' +
+    'Reply in exactly this format and nothing else:\n' +
+    'PROMPT: <the detailed prompt, one paragraph>\n' +
+    'NEGATIVE: <a comma-separated negative prompt of flaws to avoid>';
+  var parts = [
+    { text: instruction },
+    { inline_data: { mime_type: imageState.mime, data: imageState.base64 } }
+  ];
+  geminiCall(parts, key).then(function(text){
+    var prompt = text, negative = '';
+    var m = text.match(/NEGATIVE:\s*/i);
+    if (m){
+      prompt = text.slice(0, m.index).replace(/^\s*PROMPT:\s*/i, '').trim();
+      negative = text.slice(m.index + m[0].length).trim();
+    } else {
+      prompt = prompt.replace(/^\s*PROMPT:\s*/i, '').trim();
+    }
+    if (!negative){ negative = 'blurry, low quality, distorted, deformed, watermark, text, noisy, oversaturated'; }
+    $('imgPromptOut').textContent = prompt;
+    $('imgNegativeOut').textContent = negative;
+    $('imgResultsCard').style.display = '';
+    showMsg($('imageMsg'), '✓ Prompt generated from your image.', 'ok');
+    $('imgResultsCard').scrollIntoView({ behavior:'smooth', block:'start' });
+  }).catch(function(err){
+    showMsg($('imageMsg'), esc(err.message), 'err');
+  }).finally(function(){
+    setBtnLoading(btn, false, '✦ Generate Prompt from Image');
+  });
+}
+
+/* ---------------- Wire everything up ---------------- */
+document.addEventListener('DOMContentLoaded', function(){
+  refreshSelectors();
+  refreshKeyDot();
+  renderHistory();
+  updateEnhanceUI();
+
+  $('tabBtnBuilder').addEventListener('click', function(){ switchTab('builder'); });
+  $('tabBtnImage').addEventListener('click', function(){ switchTab('image'); });
+
+  $('generateBtn').addEventListener('click', function(){
+    hideMsg($('builderMsg'));
+    var p = composePrompt();
+    if (!p) return;
+    state.originalPrompt = p;
+    state.enhancedPrompt = '';
+    setOutput(p);
+    saveHistory(p);
+    updateEnhanceUI();
+  });
+
+  $('copyBtn').addEventListener('click', function(){
+    if (!state.currentPrompt){ showMsg($('builderMsg'), 'Generate a prompt first, then copy it.', 'info'); return; }
+    copyText(state.currentPrompt, $('copyBtn'));
+  });
+  $('downloadBtn').addEventListener('click', function(){
+    if (!state.currentPrompt){ showMsg($('builderMsg'), 'Generate a prompt first, then download it.', 'info'); return; }
+    var blob = new Blob([state.currentPrompt], { type:'text/plain' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'master-prompt-' + state.category + '.txt';
+    document.body.appendChild(a); a.click();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 400);
+  });
+  $('enhanceBtn').addEventListener('click', enhanceWithAI);
+  $('viewOrigBtn').addEventListener('click', function(){
+    if (state.currentPrompt === state.enhancedPrompt && state.originalPrompt){
+      setOutput(state.originalPrompt);
+    } else if (state.enhancedPrompt){
+      setOutput(state.enhancedPrompt);
+    }
+    updateEnhanceUI();
+  });
+  $('clearHistoryBtn').addEventListener('click', function(){
+    try { localStorage.removeItem('mpg_history'); } catch(e){}
+    renderHistory();
+  });
+
+  /* Settings */
+  $('openSettings').addEventListener('click', openSettings);
+  $('closeSettings').addEventListener('click', closeSettings);
+  $('settingsOverlay').addEventListener('click', function(e){
+    if (e.target === $('settingsOverlay')) closeSettings();
+  });
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'Escape') closeSettings();
+  });
+  $('toggleKeyVis').addEventListener('click', function(){
+    var inp = $('apiKeyInput');
+    var show = inp.type === 'password';
+    inp.type = show ? 'text' : 'password';
+    $('toggleKeyVis').textContent = show ? 'Hide' : 'Show';
+  });
+  $('saveKeyBtn').addEventListener('click', function(){
+    var v = ($('apiKeyInput').value || '').trim();
+    if (!v){ showMsg($('settingsMsg'), 'Paste a key first — or use “Remove key” to clear a saved one.', 'err'); return; }
+    try { localStorage.setItem('mpg_gemini_key', v); } catch(e){}
+    refreshKeyDot();
+    updateEnhanceUI();
+    showMsg($('settingsMsg'), '✓ Key saved in this browser. AI Enhance and Image to Prompt are now unlocked.', 'ok');
+  });
+  $('removeKeyBtn').addEventListener('click', function(){
+    try { localStorage.removeItem('mpg_gemini_key'); } catch(e){}
+    $('apiKeyInput').value = '';
+    refreshKeyDot();
+    updateEnhanceUI();
+    showMsg($('settingsMsg'), 'Key removed from this browser.', 'info');
+  });
+  $('testKeyBtn').addEventListener('click', testConnection);
+
+  /* Image tab */
+  var dz = $('dropzone');
+  dz.addEventListener('click', function(){ $('fileInput').click(); });
+  dz.addEventListener('keydown', function(e){
+    if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); $('fileInput').click(); }
+  });
+  $('fileInput').addEventListener('change', function(){ readFile(this.files[0]); });
+  ['dragenter','dragover'].forEach(function(ev){
+    dz.addEventListener(ev, function(e){ e.preventDefault(); dz.classList.add('drag'); });
+  });
+  ['dragleave','drop'].forEach(function(ev){
+    dz.addEventListener(ev, function(e){ e.preventDefault(); dz.classList.remove('drag'); });
+  });
+  dz.addEventListener('drop', function(e){
+    var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+    readFile(f);
+  });
+  document.addEventListener('paste', function(e){
+    if (!$('panelImage').classList.contains('active')) return;
+    var items = e.clipboardData && e.clipboardData.files;
+    if (items && items.length) readFile(items[0]);
+  });
+  $('loadUrlBtn').addEventListener('click', loadFromUrl);
+  $('imgGenerateBtn').addEventListener('click', generateFromImage);
+  $('copyImgPromptBtn').addEventListener('click', function(){ copyText($('imgPromptOut').textContent, this); });
+  $('copyImgNegativeBtn').addEventListener('click', function(){ copyText($('imgNegativeOut').textContent, this); });
+});
+</script>
+</body>
+</html>
