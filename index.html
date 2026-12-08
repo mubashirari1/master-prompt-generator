@@ -236,11 +236,40 @@
   .x-btn{float:right;background:none;border:none;color:var(--muted);font-size:22px;line-height:1;padding:2px 6px}
   .x-btn:hover{color:var(--text)}
 
+  .content-section{margin-top:38px}
+  .content-heading{max-width:720px;margin-bottom:18px}
+  .content-heading h2{
+    font-family:var(--serif);font-size:clamp(26px,4vw,36px);line-height:1.15;margin-bottom:8px;
+  }
+  .content-heading h2 .gold{
+    background:linear-gradient(100deg,var(--gold-2),var(--gold) 45%,var(--gold-deep));
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .content-heading p{color:var(--muted);font-size:15.5px}
+  .guide-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .guide-card{
+    background:linear-gradient(180deg,var(--panel),var(--bg-2));
+    border:1px solid var(--line-soft);border-radius:var(--radius);padding:22px;
+  }
+  .guide-card h3{font-family:var(--serif);font-size:21px;line-height:1.25;color:var(--gold-2);margin-bottom:10px}
+  .guide-card p{color:var(--muted);font-size:14.5px;line-height:1.7}
+  .about-blurb{
+    margin-top:16px;background:var(--gold-soft);border:1px solid var(--gold-deep);
+    border-radius:var(--radius);padding:22px;
+  }
+  .about-blurb h2{font-family:var(--serif);font-size:23px;margin-bottom:7px}
+  .about-blurb p{color:var(--text);font-size:15.5px;line-height:1.7;max-width:820px}
+  @media(max-width:860px){.guide-grid{grid-template-columns:1fr}}
+
   footer.site{
-    border-top:1px solid var(--line-soft);margin-top:14px;padding:22px 0 6px;
+    border-top:1px solid var(--line-soft);margin-top:34px;padding:24px 0 6px;
     color:var(--faint);font-size:13.5px;text-align:center;line-height:1.7;
   }
   footer.site .gold{color:var(--gold)}
+  .footer-links{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+  .footer-links a{color:var(--muted);font-weight:600;text-decoration:none}
+  .footer-links a:hover{color:var(--gold-2);text-decoration:underline}
+  .footer-links .sep{color:var(--line)}
   .spinner{
     display:inline-block;width:15px;height:15px;border:2px solid rgba(28,20,4,.35);
     border-top-color:#1c1404;border-radius:50%;animation:spin .7s linear infinite;vertical-align:-2px;
@@ -473,9 +502,40 @@
     </div>
   </section>
 
+  <section class="content-section" aria-labelledby="guidesTitle">
+    <div class="content-heading">
+      <h2 id="guidesTitle">Prompt Writing <span class="gold">Guides</span></h2>
+      <p>Short, practical guides to help you turn rough ideas into clear instructions that AI tools can follow.</p>
+    </div>
+    <div class="guide-grid">
+      <article class="guide-card">
+        <h3>How to write a great image prompt</h3>
+        <p>A strong image prompt starts with a specific subject, not a vague idea. Say who or what appears, what it is doing, and where it is. Then describe the setting and the details that make the scene believable, such as clothing, materials, weather, or objects nearby. Next, choose a visual style—photorealistic, watercolour, anime, product photography, or another medium—and keep that style consistent throughout the prompt. Lighting has a major effect on mood: soft morning light feels calm, neon light feels energetic, and candlelight feels intimate. Explain the composition too, including close-up or wide view, camera angle, depth of field, and what should stay in focus. Finish with a negative prompt that lists unwanted results, such as blur, extra fingers, distorted text, watermarks, or clutter. Specific instructions give the model useful boundaries while leaving enough room for a polished, coherent image.</p>
+      </article>
+      <article class="guide-card">
+        <h3>Veo video prompts that work</h3>
+        <p>Veo responds best when a prompt describes one clear shot rather than a sequence of unrelated events. Begin with the subject and setting, then state exactly what happens during the clip. Keep the main action simple—one person walking, one vehicle turning, or one product rotating—because several competing actions can make motion unstable. Describe camera movement in familiar film language, such as a slow push-in, a tracking shot, a gentle pan, a drone rise, or a locked-off wide shot. Mention whether the camera is handheld or smooth, and connect the movement to the subject so the framing stays purposeful. Since clips are short, choose a beginning and end that can happen naturally within a few seconds. If dialogue matters, keep it brief, identify the speaker, and describe the tone; short lines are easier to perform clearly. Add lighting, weather, wardrobe, and sound cues only when they support the action. A focused shot gives Veo a coherent performance to render instead of several ideas competing for the same few seconds.</p>
+      </article>
+      <article class="guide-card">
+        <h3>From idea to master prompt</h3>
+        <p>Start with an idea in ordinary language. The builder turns that seed into a structured prompt by asking what kind of work you are making: an image, a video, a website, an app, a logo, a thumbnail, or a social post. Each category changes the instructions because each medium rewards different details. After choosing the category, select a style to set the visual direction, an aspect ratio to fit the destination, a mood to guide colour and language, and a detail level to control how much information is added. The generated prompt then organises those choices into sections instead of leaving them as a pile of keywords. This makes it easier to review, copy, and revise. If one part feels wrong, change the idea or one option and generate again; small changes to style or mood can produce a different result. Use AI Enhance when you want a rewrite, or use the original when you need a fast, predictable structure. The goal is not a longer prompt—it is a clearer brief that an AI tool can follow.</p>
+      </article>
+    </div>
+    <div class="about-blurb" aria-labelledby="aboutTitle">
+      <h2 id="aboutTitle">About Master Prompt Generator</h2>
+      <p>Master Prompt Generator helps creators, marketers, developers, and curious beginners turn simple ideas into structured prompts for images, videos, websites, apps, logos, thumbnails, and social posts. It is free to use, works in the browser, and gives you practical controls without needing to learn complicated prompt formulas.</p>
+    </div>
+  </section>
+
   <footer class="site">
-    <span class="gold">✦</span> Your API key stays in your browser. Prompts are generated locally unless you use AI Enhance.<br>
-    Built for creators — image, video, web, app, logo, thumbnail &amp; social prompts in one place.
+    <nav class="footer-links" aria-label="Footer">
+      <a href="index.html">Home</a>
+      <span class="sep" aria-hidden="true">·</span>
+      <a href="privacy.html">Privacy Policy</a>
+      <span class="sep" aria-hidden="true">·</span>
+      <a href="terms.html">Terms of Use</a>
+    </nav>
+    <div>Master Prompt Generator — free AI prompt tools.</div>
   </footer>
 </div>
 
