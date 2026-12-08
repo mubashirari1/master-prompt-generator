@@ -139,6 +139,15 @@
     padding:4px 10px;border-radius:999px;
   }
   .badge.show{display:inline-block}
+  .route-badge{
+    display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:600;
+    letter-spacing:.04em;padding:4px 10px;border-radius:999px;
+    border:1px solid var(--line);color:var(--muted);background:var(--panel-2);white-space:nowrap;
+  }
+  .route-badge .dot{width:7px;height:7px;border-radius:50%;background:var(--faint);flex:none}
+  .route-badge.own{color:var(--gold-2);border-color:var(--gold-deep)}
+  .route-badge.own .dot{background:var(--ok)}
+  .route-badge.free .dot{background:var(--gold)}
   pre.prompt-out{
     background:#0a0a0d;border:1px solid var(--line-soft);border-radius:12px;
     padding:18px;font-family:var(--mono);font-size:13.5px;line-height:1.7;
@@ -311,6 +320,7 @@
         <h2 style="font-size:13px;text-transform:uppercase;letter-spacing:.12em;color:var(--faint);font-weight:700">Your master prompt</h2>
         <div class="output-actions">
           <span class="badge" id="aiBadge">AI Enhanced</span>
+          <span class="route-badge free" id="routeBadgeBuilder"><span class="dot"></span>Using: Free server</span>
           <button class="btn small ghost" id="viewOrigBtn" type="button" style="display:none">View original</button>
           <button class="btn small" id="enhanceBtn" type="button" style="display:none">✦ Enhance with AI</button>
           <button class="btn small" id="copyBtn" type="button">Copy</button>
@@ -361,6 +371,7 @@
       <div class="generate-row" style="margin-top:18px;margin-bottom:0">
         <button class="btn primary" id="imgGenerateBtn" type="button">✦ Generate Prompt from Image</button>
         <span class="note">Uses your Gemini API key</span>
+        <span class="route-badge free" id="routeBadgeImage"><span class="dot"></span>Using: Free server</span>
       </div>
       <div class="msg" id="imageMsg"></div>
     </div>
@@ -399,6 +410,7 @@
       <div class="generate-row" style="margin-top:18px;margin-bottom:0">
         <button class="btn primary" id="genImageBtn" type="button">✦ Generate Image</button>
         <span class="note">Uses your Gemini API key</span>
+        <span class="route-badge free" id="routeBadgeGen"><span class="dot"></span>Using: Free server</span>
       </div>
       <div class="msg" id="genMsg"></div>
     </div>
@@ -419,7 +431,7 @@
   <!-- ============ TAB 4 : PROMPT TO VIDEO ============ -->
   <section class="tab-panel" id="panelVideo">
     <div class="msg show info" style="margin-bottom:18px">
-      ⚠️ <strong>Paid key needed:</strong> Video generation uses Veo through the Gemini API and needs a <strong>PAID API key</strong> — Veo is not included in the free key. A Google AI Pro plan works in the Gemini app / Google Flow, not through an API key.
+      ⚠️ <strong>Paid key needed for video:</strong> Veo works only when the active key — the free server's or your own — is a <strong>PAID</strong> Gemini key with Veo enabled. The free server key may not include video.
     </div>
 
     <div class="card">
@@ -439,6 +451,7 @@
         <button class="btn primary" id="vidGenerateBtn" type="button">✦ Generate Video</button>
         <button class="btn" id="vidCancelBtn" type="button" style="display:none">Stop waiting</button>
         <span class="note">Uses your Gemini API key · Veo is billed per second</span>
+        <span class="route-badge free" id="routeBadgeVideo"><span class="dot"></span>Using: Free server</span>
       </div>
       <div class="msg" id="vidStatus"></div>
       <div class="msg" id="vidMsg"></div>
@@ -471,7 +484,7 @@
   <div class="modal">
     <button class="x-btn" id="closeSettings" type="button" aria-label="Close settings">×</button>
     <h2 id="settingsTitle">Settings — Gemini API Key</h2>
-    <p class="sub">The key unlocks <strong>AI Enhance</strong>, <strong>Image to Prompt</strong> and <strong>Prompt to Image</strong>. The Prompt Builder always works without one.</p>
+    <p class="sub"><strong>Optional:</strong> add your own Gemini key for direct access, or just use the free built-in server — no key needed. Your own key unlocks <strong>AI Enhance</strong>, <strong>Image to Prompt</strong>, <strong>Prompt to Image</strong> and <strong>Prompt to Video</strong> directly from your browser. The Prompt Builder always works without one.</p>
     <label for="apiKeyInput">Gemini API key</label>
     <div class="key-row">
       <input type="password" id="apiKeyInput" placeholder="Paste your key (starts with AIza…)" autocomplete="off" spellcheck="false">
@@ -497,6 +510,11 @@
    The Gemini key (if saved) lives in localStorage 'mpg_gemini_key' and
    is only ever sent to generativelanguage.googleapis.com.
    ===================================================================== */
+
+/* Deployed proxy that holds the site owner's Gemini key server-side.
+   Visitors who have NOT saved their own key use it instead of calling
+   Google directly, so the AI features work for everyone. */
+const MPG_PROXY = "https://mpg-proxy.onrender.com"; // replaced with the real proxy URL after deploy
 
 /* ---------------- Option data ---------------- */
 var STYLES  = ['Photorealistic','Cinematic','3D Render','Anime','Minimal','Vintage'];
@@ -796,6 +814,68 @@ function renderHistory(){
 /* ---------------- Gemini API ---------------- */
 function getKey(){ return (localStorage.getItem('mpg_gemini_key') || '').trim(); }
 
+/* ---------------- Free-server proxy ----------------
+   Routing rule for every AI feature: if the visitor saved their OWN key,
+   the direct-Gemini code paths run unchanged. With no own key, the same
+   features go through MPG_PROXY (the owner's key stays on the server). */
+function usingProxy(){ return !getKey(); }
+
+function updateRouteBadges(){
+  var own = !!getKey();
+  var label = own ? 'Using: Your key' : 'Using: Free server';
+  ['routeBadgeBuilder','routeBadgeImage','routeBadgeGen','routeBadgeVideo'].forEach(function(id){
+    var el = $(id);
+    if (!el) return;
+    el.className = 'route-badge ' + (own ? 'own' : 'free');
+    el.innerHTML = '<span class="dot"></span>' + label;
+  });
+}
+
+function proxyFriendlyMessage(err){
+  var status = err && err.status;
+  if (status === 503){
+    return 'The free server is not fully set up yet (its key is not configured). Please try again later — or add your own free Gemini key in Settings for direct access.';
+  }
+  if (status === 429){
+    return 'The free server is busy right now (its rate limit was reached). Wait a little and try again — or add your own Gemini key in Settings for direct access.';
+  }
+  if (!status || (err && err.network)){
+    return 'Could not reach the free server — it may be waking up (the free server sleeps when idle, so give it about a minute) or temporarily busy. Try again shortly, or add your own Gemini key in Settings for direct access.';
+  }
+  return (err && err.message) ? err.message : 'The free server returned an error. Please try again in a moment.';
+}
+
+function proxyHandle(res){
+  return res.text().then(function(text){
+    var data = null;
+    try { data = JSON.parse(text); } catch(e){}
+    if (!res.ok){
+      var err = new Error((data && data.error) || ('The free server returned an error (' + res.status + ').'));
+      err.status = res.status;
+      throw err;
+    }
+    return data || {};
+  });
+}
+function proxyCatch(err){
+  if (err instanceof TypeError){
+    var netErr = new Error('Network problem — could not reach the free server.');
+    netErr.network = true;
+    throw netErr;
+  }
+  throw err;
+}
+function proxyCall(path, payload){
+  return fetch(MPG_PROXY + path, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload)
+  }).then(proxyHandle).catch(proxyCatch);
+}
+function proxyGet(path){
+  return fetch(MPG_PROXY + path).then(proxyHandle).catch(proxyCatch);
+}
+
 function friendlyError(status, bodyText){
   var lower = (bodyText || '').toLowerCase();
   if (status === 400 && (lower.indexOf('api_key') > -1 || lower.indexOf('api key') > -1)){
@@ -871,9 +951,9 @@ function setBtnLoading(btn, loading, label){
 
 /* ---------------- Enhance flow ---------------- */
 function updateEnhanceUI(){
-  var hasKey = !!getKey();
   var hasPrompt = !!state.currentPrompt;
-  $('enhanceBtn').style.display = (hasKey && hasPrompt && !state.enhancedPrompt) ? '' : 'none';
+  /* Enhance works with an own key OR via the free server — no key required. */
+  $('enhanceBtn').style.display = (hasPrompt && !state.enhancedPrompt) ? '' : 'none';
   $('aiBadge').className = 'badge' + (state.enhancedPrompt && state.currentPrompt === state.enhancedPrompt ? ' show' : '');
   var viewingEnhanced = state.enhancedPrompt && state.currentPrompt === state.enhancedPrompt;
   $('viewOrigBtn').style.display = viewingEnhanced ? '' : 'none';
@@ -885,30 +965,34 @@ function updateEnhanceUI(){
 }
 
 function enhanceWithAI(){
-  var key = getKey();
-  if (!key){
-    showMsg($('builderMsg'), 'Add your free Gemini API key in <a href="#" id="msgOpenSettings">Settings</a> to use AI Enhance. The builder itself is free forever.', 'info');
-    var link = $('msgOpenSettings');
-    if (link){ link.addEventListener('click', function(e){ e.preventDefault(); openSettings(); }); }
-    return;
-  }
   if (!state.currentPrompt) return;
   var btn = $('enhanceBtn');
   setBtnLoading(btn, true);
   hideMsg($('builderMsg'));
-  var instruction =
-    'You are an expert prompt engineer. Rewrite the following prompt as a professional master prompt for AI generation. ' +
-    'Keep every detail and requirement from the original, keep the same labelled section structure ' +
-    '(SUBJECT / STYLE & MEDIUM / COMPOSITION / LIGHTING / COLOUR & MOOD / TECHNICAL DETAILS / NEGATIVE PROMPT), ' +
-    'sharpen the wording, add precise professional vocabulary where it genuinely improves results, and do not add unrelated content. ' +
-    'Return only the rewritten prompt, no explanations.\n\nPROMPT:\n' + state.originalPrompt;
-  geminiCall([{ text: instruction }], key).then(function(text){
+  var key = getKey();
+  var request;
+  if (key){
+    var instruction =
+      'You are an expert prompt engineer. Rewrite the following prompt as a professional master prompt for AI generation. ' +
+      'Keep every detail and requirement from the original, keep the same labelled section structure ' +
+      '(SUBJECT / STYLE & MEDIUM / COMPOSITION / LIGHTING / COLOUR & MOOD / TECHNICAL DETAILS / NEGATIVE PROMPT), ' +
+      'sharpen the wording, add precise professional vocabulary where it genuinely improves results, and do not add unrelated content. ' +
+      'Return only the rewritten prompt, no explanations.\n\nPROMPT:\n' + state.originalPrompt;
+    request = geminiCall([{ text: instruction }], key);
+  } else {
+    /* No own key — the free server applies the same instruction. */
+    request = proxyCall('/api/enhance', { prompt: state.originalPrompt }).then(function(data){
+      return data.text || '';
+    });
+  }
+  request.then(function(text){
+    if (!text){ throw new Error('The AI replied with an empty result. Please try again.'); }
     state.enhancedPrompt = text;
     setOutput(text);
     updateEnhanceUI();
     showMsg($('builderMsg'), 'Enhanced with Gemini AI. Your original is saved — use “View original” to switch back.', 'ok');
   }).catch(function(err){
-    showMsg($('builderMsg'), esc(err.message), 'err');
+    showMsg($('builderMsg'), esc(key ? err.message : proxyFriendlyMessage(err)), 'err');
   }).finally(function(){
     setBtnLoading(btn, false, '✦ Enhance with AI');
     updateEnhanceUI();
@@ -1002,17 +1086,41 @@ var IMG_STYLE_INSTRUCTIONS = {
   anime:     'Reimagine the image as an anime illustration: cel shading, expressive linework, vibrant anime colour palette.'
 };
 
+function showImagePromptResult(prompt, negative){
+  $('imgPromptOut').textContent = prompt;
+  $('imgNegativeOut').textContent = negative;
+  $('imgResultsCard').style.display = '';
+  showMsg($('imageMsg'), '✓ Prompt generated from your image.', 'ok');
+  $('imgResultsCard').scrollIntoView({ behavior:'smooth', block:'start' });
+}
+
 function generateFromImage(){
-  var key = getKey();
   if (!imageState.base64){
     showMsg($('imageMsg'), 'Please upload an image first.', 'err');
     return;
   }
+  var btn = $('imgGenerateBtn');
+  var key = getKey();
   if (!key){
-    showMsg($('imageMsg'), 'Image to Prompt needs a Gemini API key. Open <strong>Settings</strong> (top right), paste your free key from Google AI Studio, and save it — then try again.', 'info');
+    /* No own key — send the image to the free server instead. */
+    setBtnLoading(btn, true);
+    hideMsg($('imageMsg'));
+    proxyCall('/api/image-to-prompt', {
+      image: imageState.base64,
+      mimeType: imageState.mime,
+      style: $('imgStyleSel').value
+    }).then(function(data){
+      showImagePromptResult(
+        data.prompt || '',
+        data.negative || 'blurry, low quality, distorted, deformed, watermark, text, noisy, oversaturated'
+      );
+    }).catch(function(err){
+      showMsg($('imageMsg'), esc(proxyFriendlyMessage(err)), 'err');
+    }).finally(function(){
+      setBtnLoading(btn, false, '✦ Generate Prompt from Image');
+    });
     return;
   }
-  var btn = $('imgGenerateBtn');
   setBtnLoading(btn, true);
   hideMsg($('imageMsg'));
   var styleKey = $('imgStyleSel').value;
@@ -1037,11 +1145,7 @@ function generateFromImage(){
       prompt = prompt.replace(/^\s*PROMPT:\s*/i, '').trim();
     }
     if (!negative){ negative = 'blurry, low quality, distorted, deformed, watermark, text, noisy, oversaturated'; }
-    $('imgPromptOut').textContent = prompt;
-    $('imgNegativeOut').textContent = negative;
-    $('imgResultsCard').style.display = '';
-    showMsg($('imageMsg'), '✓ Prompt generated from your image.', 'ok');
-    $('imgResultsCard').scrollIntoView({ behavior:'smooth', block:'start' });
+    showImagePromptResult(prompt, negative);
   }).catch(function(err){
     showMsg($('imageMsg'), esc(err.message), 'err');
   }).finally(function(){
@@ -1152,6 +1256,14 @@ function geminiImageCall(promptText, aspectRatio, key){
   });
 }
 
+function showGeneratedImage(dataUrl){
+  genState.dataUrl = dataUrl;
+  $('genResultImg').src = dataUrl;
+  $('genResultCard').style.display = '';
+  showMsg($('genMsg'), '✓ Image generated.', 'ok');
+  $('genResultCard').scrollIntoView({ behavior:'smooth', block:'start' });
+}
+
 function generateImageFromPrompt(){
   var promptText = ($('genPromptInput').value || '').trim();
   if (!promptText){
@@ -1160,23 +1272,25 @@ function generateImageFromPrompt(){
     return;
   }
   var key = getKey();
-  if (!key){
-    showMsg($('genMsg'), 'Prompt to Image needs a Gemini API key. Open <strong>Settings</strong> (top right), paste your free key from Google AI Studio, and save it — then try again.', 'info');
-    return;
-  }
   var btn = $('genImageBtn');
   var origLabel = btn.innerHTML;
   btn.innerHTML = '<span class="spinner"></span> Generating image… this can take a few seconds';
   btn.disabled = true;
   hideMsg($('genMsg'));
-  geminiImageCall(promptText, genState.ratio, key).then(function(dataUrl){
-    genState.dataUrl = dataUrl;
-    $('genResultImg').src = dataUrl;
-    $('genResultCard').style.display = '';
-    showMsg($('genMsg'), '✓ Image generated.', 'ok');
-    $('genResultCard').scrollIntoView({ behavior:'smooth', block:'start' });
+  var request;
+  if (key){
+    request = geminiImageCall(promptText, genState.ratio, key);
+  } else {
+    /* No own key — generate through the free server. */
+    request = proxyCall('/api/generate-image', { prompt: promptText, aspectRatio: genState.ratio }).then(function(data){
+      if (!data.image){ throw new Error('The free server replied without an image. Please try again.'); }
+      return data.image;
+    });
+  }
+  request.then(function(dataUrl){
+    showGeneratedImage(dataUrl);
   }).catch(function(err){
-    showMsg($('genMsg'), esc(err.message), 'err');
+    showMsg($('genMsg'), esc(key ? err.message : proxyFriendlyMessage(err)), 'err');
   }).finally(function(){
     btn.innerHTML = origLabel;
     btn.disabled = false;
@@ -1195,6 +1309,7 @@ var VID_MAX_WAIT_MS = 5 * 60 * 1000;
 var vidState = {
   ratio:'9:16',
   objectUrl:'',
+  proxyOp:'',
   waiting:false,
   opName:'',
   pollTimer:null,
@@ -1382,24 +1497,16 @@ function veoPoll(key){
   });
 }
 
-function generateVideoFromPrompt(){
-  var promptText = ($('vidPromptInput').value || '').trim();
-  if (!promptText){
-    showMsg($('vidMsg'), 'Please write a prompt first — or use “Use my last generated prompt”.', 'err');
-    $('vidPromptInput').focus();
-    return;
-  }
-  var key = getKey();
-  if (!key){
-    showMsg($('vidMsg'), 'Prompt to Video needs a Gemini API key. Open <strong>Settings</strong> (top right), paste your key, and save it — then try again. Note: Veo video generation requires a PAID key; the free key will not work for video.', 'info');
-    return;
-  }
+/* Shared "waiting" UI for both video routes (own key and free server):
+   spinner button, Stop-waiting button, elapsed-time ticker, 5-minute cap. */
+function beginVideoWait(){
   hideMsg($('vidMsg'));
   var btn = $('vidGenerateBtn');
   btn.innerHTML = '<span class="spinner"></span> Generating video…';
   btn.disabled = true;
   $('vidCancelBtn').style.display = '';
   vidState.waiting = true;
+  vidState.proxyOp = '';
   vidState.startedAt = Date.now();
   showMsg($('vidStatus'), vidElapsedText(), 'info');
   vidState.tickTimer = setInterval(function(){
@@ -1411,6 +1518,96 @@ function generateVideoFromPrompt(){
     }
     showMsg($('vidStatus'), vidElapsedText(), 'info');
   }, 1000);
+}
+
+/* ---- Video via the free server: the proxy starts the Veo job, this page
+   polls its status endpoint, and the finished file streams back through
+   the proxy — the browser never needs a key. ---- */
+function proxyVideoPoll(op){
+  if (!vidState.waiting) return;
+  proxyGet('/api/video-status?op=' + encodeURIComponent(op)).then(function(data){
+    if (!vidState.waiting) return;
+    if (data.error){
+      endVideoWait();
+      showMsg($('vidMsg'), 'Veo reported an error: ' + esc(data.error), 'err');
+      return;
+    }
+    if (data.done){
+      endVideoWait();
+      proxyFetchVideo(op);
+      return;
+    }
+    vidState.pollTimer = setTimeout(function(){ proxyVideoPoll(op); }, 10000);
+  }).catch(function(err){
+    if (!vidState.waiting) return;
+    if (err && err.network){
+      /* Transient network hiccup — keep polling until the cap. */
+      vidState.pollTimer = setTimeout(function(){ proxyVideoPoll(op); }, 10000);
+      return;
+    }
+    endVideoWait();
+    showMsg($('vidMsg'), esc(proxyFriendlyMessage(err)), 'err');
+  });
+}
+
+function proxyFetchVideo(op){
+  var fileUrl = MPG_PROXY + '/api/video-file?op=' + encodeURIComponent(op);
+  fetch(fileUrl).then(function(res){
+    if (!res.ok) throw new Error('download returned status ' + res.status);
+    return res.blob();
+  }).then(function(blob){
+    if (vidState.objectUrl){ URL.revokeObjectURL(vidState.objectUrl); }
+    vidState.objectUrl = URL.createObjectURL(blob);
+    vidState.proxyOp = '';
+    $('vidPlayer').src = vidState.objectUrl;
+    $('vidPlayerWrap').style.display = '';
+    $('vidActions').style.display = '';
+    $('vidLinkBox').style.display = 'none';
+    $('vidResultCard').style.display = '';
+    showMsg($('vidMsg'), '✓ Video generated — press play, or download it below.', 'ok');
+    $('vidResultCard').scrollIntoView({ behavior:'smooth', block:'start' });
+  }).catch(function(){
+    /* Blob download blocked — stream straight from the proxy instead. */
+    vidState.proxyOp = op;
+    if (vidState.objectUrl){ URL.revokeObjectURL(vidState.objectUrl); vidState.objectUrl = ''; }
+    $('vidPlayer').src = fileUrl;
+    $('vidPlayerWrap').style.display = '';
+    $('vidActions').style.display = '';
+    $('vidLinkBox').style.display = 'none';
+    $('vidResultCard').style.display = '';
+    showMsg($('vidMsg'), '✓ Video generated — press play, or download it below.', 'ok');
+    $('vidResultCard').scrollIntoView({ behavior:'smooth', block:'start' });
+  });
+}
+
+function generateVideoViaProxy(promptText){
+  beginVideoWait();
+  proxyCall('/api/generate-video', { prompt: promptText, aspectRatio: vidState.ratio }).then(function(data){
+    if (!vidState.waiting) return;
+    if (!data.op){ throw new Error('The free server did not return a video job. Please try again.'); }
+    vidState.opName = data.op;
+    vidState.pollTimer = setTimeout(function(){ proxyVideoPoll(data.op); }, 10000);
+  }).catch(function(err){
+    if (!vidState.waiting) return;
+    endVideoWait();
+    showMsg($('vidMsg'), esc(proxyFriendlyMessage(err)), 'err');
+  });
+}
+
+function generateVideoFromPrompt(){
+  var promptText = ($('vidPromptInput').value || '').trim();
+  if (!promptText){
+    showMsg($('vidMsg'), 'Please write a prompt first — or use “Use my last generated prompt”.', 'err');
+    $('vidPromptInput').focus();
+    return;
+  }
+  var key = getKey();
+  if (!key){
+    /* No own key — run the job through the free server. */
+    generateVideoViaProxy(promptText);
+    return;
+  }
+  beginVideoWait();
   veoStart(promptText, vidState.ratio, key).then(function(opName){
     if (!vidState.waiting) return;
     vidState.opName = opName;
@@ -1426,6 +1623,7 @@ function generateVideoFromPrompt(){
 document.addEventListener('DOMContentLoaded', function(){
   refreshSelectors();
   refreshKeyDot();
+  updateRouteBadges();
   renderHistory();
   updateEnhanceUI();
 
@@ -1494,13 +1692,15 @@ document.addEventListener('DOMContentLoaded', function(){
     if (!v){ showMsg($('settingsMsg'), 'Paste a key first — or use “Remove key” to clear a saved one.', 'err'); return; }
     try { localStorage.setItem('mpg_gemini_key', v); } catch(e){}
     refreshKeyDot();
+    updateRouteBadges();
     updateEnhanceUI();
-    showMsg($('settingsMsg'), '✓ Key saved in this browser. AI Enhance and Image to Prompt are now unlocked.', 'ok');
+    showMsg($('settingsMsg'), '✓ Key saved in this browser. The AI features will now use your key directly.', 'ok');
   });
   $('removeKeyBtn').addEventListener('click', function(){
     try { localStorage.removeItem('mpg_gemini_key'); } catch(e){}
     $('apiKeyInput').value = '';
     refreshKeyDot();
+    updateRouteBadges();
     updateEnhanceUI();
     showMsg($('settingsMsg'), 'Key removed from this browser.', 'info');
   });
@@ -1550,9 +1750,9 @@ document.addEventListener('DOMContentLoaded', function(){
   $('vidGenerateBtn').addEventListener('click', generateVideoFromPrompt);
   $('vidCancelBtn').addEventListener('click', cancelVideoWait);
   $('vidDownloadBtn').addEventListener('click', function(){
-    if (!vidState.objectUrl){ showMsg($('vidMsg'), 'Generate a video first, then download it.', 'info'); return; }
+    if (!vidState.objectUrl && !vidState.proxyOp){ showMsg($('vidMsg'), 'Generate a video first, then download it.', 'info'); return; }
     var a = document.createElement('a');
-    a.href = vidState.objectUrl;
+    a.href = vidState.objectUrl || (MPG_PROXY + '/api/video-file?op=' + encodeURIComponent(vidState.proxyOp));
     a.download = 'prompt-video.mp4';
     document.body.appendChild(a); a.click();
     a.remove();
